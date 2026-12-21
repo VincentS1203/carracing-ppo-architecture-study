@@ -1,0 +1,40 @@
+{
+  "environment": "CarRacing-v3",
+  "algorithm": "PPO",
+  "seeds": [0, 1, 2],
+  "validation_seeds": [100, 101, 102, 103, 104],
+  "evaluation_seeds": [200, 201, 202, 203, 204],
+  "timesteps": 700000,
+  "ppo_hyperparameters": {
+    "learning_rate": 0.00025,
+    "n_steps": 1024,
+    "batch_size": 128,
+    "n_epochs": 4,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.005,
+    "target_kl": 0.03
+  },
+  "architectures": [
+    {"hidden_layers": 1, "neurons_per_layer": 16},
+    {"hidden_layers": 1, "neurons_per_layer": 32},
+    {"hidden_layers": 1, "neurons_per_layer": 64},
+    {"hidden_layers": 2, "neurons_per_layer": 16},
+    {"hidden_layers": 2, "neurons_per_layer": 32},
+    {"hidden_layers": 2, "neurons_per_layer": 64},
+    {"hidden_layers": 3, "neurons_per_layer": 16},
+    {"hidden_layers": 3, "neurons_per_layer": 32},
+    {"hidden_layers": 3, "neurons_per_layer": 64}
+  ],
+  "observation": {
+    "sensor_count": 11,
+    "includes_speed": true,
+    "includes_vehicle_dynamics": true,
+    "dimension": 17,
+    "normalized": true
+  },
+  "reward": {
+    "misalignment_speed_penalty": 0.0
+  }
+}

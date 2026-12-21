@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Wissenschaftliches Poster – CarRacing PPO Architekturvergleich (DIN A1 Querformat)</title>
+<style>
+  @page {
+    size: 841mm 594mm;
+    margin: 0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --navy: #0F2942;
+    --navy-dark: #091B2C;
+    --blue: #1D5B8C;
+    --teal: #0D9488;
+    --teal-soft: #CCFBF1;
+    --amber: #D97706;
+    --amber-soft: #FEF3C7;
+    --bg: #EEF2F6;
+    --card: #FFFFFF;
+    --border: #CBD5E1;
+    --text: #1E293B;
+    --muted: #475569;
+  }
+
+  html, body {
+    width: 841mm;
+    height: 594mm;
+    font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .poster {
+    width: 841mm;
+    height: 594mm;
+    display: flex;
+    flex-direction: column;
+    padding: 12mm 14mm 10mm 14mm;
+    gap: 10mm;
+  }
+
+  /* ── HEADER / TITELLEISTE ── */
+  .header {
+    background: linear-gradient(120deg, var(--navy-dark) 0%, var(--navy) 55%, var(--blue) 100%);
+    color: #FFFFFF;
+    border-radius: 6mm;
+    padding: 11mm 16mm;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14mm;
+    box-shadow: 0 3mm 8mm rgba(15, 41, 66, 0.2);
+    border-bottom: 3mm solid var(--teal);
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 6mm;
+    margin-bottom: 4mm;
+  }
+
+  .badge {
+    background: var(--teal);
+    color: #FFFFFF;
+    font-size: 13pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2mm 5mm;
+    border-radius: 2mm;
+  }
+
+  .badge-outline {
+    border: 0.6mm solid rgba(255,255,255,0.55);
+    color: #E2E8F0;
+    font-size: 13pt;
+    font-weight: 600;
+    padding: 1.6mm 4.5mm;
+    border-radius: 2mm;
+  }
+
+  .header h1 {
+    font-size: 40pt;
+    line-height: 1.12;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    margin-bottom: 3.5mm;
+  }
+
+  .header-sub {
+    font-size: 19pt;
+    font-weight: 400;
+    color: #CBD5E1;
+    margin-bottom: 4.5mm;
+  }
+
+  .header-authors {
+    font-size: 15.5pt;
+    color: #F8FAFC;
+    font-weight: 600;
+  }
+
+  .header-authors span {
+    color: #94A3B8;
+    font-weight: 400;
+    margin: 0 3mm;
+  }
+
+  .qr-box {
+    background: #FFFFFF;
+    color: var(--navy);
+    border-radius: 4mm;
+    padding: 4.5mm;
+    width: 52mm;
+    flex-shrink: 0;
+    text-align: center;
+  }
+
+  .qr-placeholder {
+    width: 39mm;
+    height: 39mm;
+    margin: 0 auto 2.5mm auto;
+    border: 1.2mm dashed var(--navy);
+    border-radius: 2mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: var(--navy);
+    background: #F8FAFC;
+  }
+
+  .qr-label {
+    font-size: 11pt;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .qr-sub {
+    font-size: 8.8pt;
+    color: var(--muted);
+    margin-top: 0.8mm;
+  }
+
+  /* ── 3-SPALTEN-LAYOUT ── */
+  .columns {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1.06fr 1.08fr;
+    gap: 10mm;
+    min-height: 0;
+  }
+
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 7mm;
+    min-height: 0;
+  }
+
+  .col-header {
+    background: var(--navy);
+    color: #FFFFFF;
+    border-radius: 3.5mm;
+    padding: 4.5mm 7mm;
+    display: flex;
+    align-items: center;
+    gap: 4mm;
+    border-left: 3.5mm solid var(--teal);
+  }
+
+  .col-num {
+    font-size: 20pt;
+    font-weight: 800;
+    color: #5EEAD4;
+  }
+
+  .col-title {
+    font-size: 23pt;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+
+  /* ── KARTEN ── */
+  .card {
+    background: var(--card);
+    border: 0.5mm solid var(--border);
+    border-radius: 4mm;
+    padding: 6.5mm 7.5mm;
+    box-shadow: 0 1.5mm 4mm rgba(15, 41, 66, 0.06);
+  }
+
+  .card.grow {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .card h2 {
+    font-size: 17.5pt;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 3.2mm;
+    display: flex;
+    align-items: center;
+    gap: 2.5mm;
+    border-bottom: 0.6mm solid #E2E8F0;
+    padding-bottom: 2mm;
+  }
+
+  .card h2::before {
+    content: "";
+    display: inline-block;
+    width: 2.2mm;
+    height: 6mm;
+    background: var(--teal);
+    border-radius: 1mm;
+  }
+
+  .card p, .card li {
+    font-size: 12.6pt;
+    line-height: 1.44;
+    color: var(--text);
+  }
+
+  .card ul {
+    padding-left: 6mm;
+    display: flex;
+    flex-direction: column;
+    gap: 2.4mm;
+  }
+
+  .card li strong {
+    color: var(--navy);
+  }
+
+  .rq-box {
+    background: linear-gradient(135deg, #F0FDFA 0%, #E0F2FE 100%);
+    border: 0.7mm solid var(--teal);
+    border-left: 3.2mm solid var(--teal);
+    border-radius: 3mm;
+    padding: 5mm 6mm;
+    margin-top: 2mm;
+  }
+
+  .rq-label {
+    font-size: 10.5pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--teal);
+    margin-bottom: 1.8mm;
+  }
+
+  .rq-text {
+    font-size: 13.6pt;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.38;
+  }
+
+  /* ── METHODEN-VERGLEICH TABELLE ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 2mm;
+    font-size: 11.4pt;
+  }
+
+  th {
+    background: var(--navy);
+    color: #FFFFFF;
+    text-align: left;
+    padding: 2.6mm 3.2mm;
+    font-weight: 700;
+  }
+
+  td {
+    padding: 2.4mm 3.2mm;
+    border-bottom: 0.4mm solid #E2E8F0;
+    vertical-align: top;
+  }
+
+  tr.highlight td {
+    background: #F0FDFA;
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  /* ── PIPELINE DIAGRAMM ── */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3.2mm;
+    margin-top: 2.5mm;
+  }
+
+  .pipe-step {
+    background: #F8FAFC;
+    border: 0.55mm solid var(--blue);
+    border-top: 2.2mm solid var(--blue);
+    border-radius: 2.5mm;
+    padding: 3.4mm 3mm;
+    text-align: center;
+  }
+
+  .pipe-step.teal {
+    border-color: var(--teal);
+    border-top-color: var(--teal);
+  }
+
+  .pipe-step.amber {
+    border-color: var(--amber);
+    border-top-color: var(--amber);
+  }
+
+  .pipe-step .step-title {
+    font-size: 11.4pt;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 1.2mm;
+  }
+
+  .pipe-step .step-desc {
+    font-size: 9.8pt;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+
+  /* ── PARAMETER GRID ── */
+  .param-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3mm;
+    margin-top: 2.5mm;
+  }
+
+  .param {
+    background: #F8FAFC;
+    border: 0.4mm solid #CBD5E1;
+    border-radius: 2.2mm;
+    padding: 2.6mm 3.2mm;
+    text-align: center;
+  }
+
+  .param-k {
+    font-size: 9.6pt;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .param-v {
+    font-size: 13pt;
+    color: var(--navy);
+    font-weight: 800;
+    margin-top: 0.5mm;
+  }
+
+  /* ── KPI-KARTEN ── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4mm;
+  }
+
+  .kpi {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+    color: #FFFFFF;
+    border-radius: 3.5mm;
+    padding: 4.5mm 4mm;
+    text-align: center;
+  }
+
+  .kpi.teal {
+    background: linear-gradient(135deg, #0F766E 0%, #0D9488 100%);
+  }
+
+  .kpi.amber {
+    background: linear-gradient(135deg, #B45309 0%, #D97706 100%);
+  }
+
+  .kpi-value {
+    font-size: 27pt;
+    font-weight: 800;
+    line-height: 1.05;
+  }
+
+  .kpi-label {
+    font-size: 10.2pt;
+    font-weight: 600;
+    color: #E2E8F0;
+    margin-top: 1.4mm;
+  }
+
+  /* ── BILDER ── */
+  .figure img {
+    width: 100%;
+    max-height: 112mm;
+    object-fit: contain;
+    background: #FFFFFF;
+    height: auto;
+    display: block;
+    border-radius: 2.5mm;
+    border: 0.4mm solid #E2E8F0;
+  }
+
+  .caption {
+    font-size: 9.8pt;
+    color: var(--muted);
+    margin-top: 1.8mm;
+    line-height: 1.3;
+    font-style: italic;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5pt;
+    color: var(--muted);
+    padding: 0 2mm;
+    border-top: 0.5mm solid #CBD5E1;
+    padding-top: 2.6mm;
+  }
+
+  .footer strong {
+    color: var(--navy);
+  }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <!-- ══ TITELLEISTE ══ -->
+  <header class="header">
+    <div>
+      <div class="header-meta">
+        <span class="badge">Advances in Intelligent Systems · KI-Con</span>
+        <span class="badge-outline">Reinforcement Learning · DIN A1 Querformat</span>
+      </div>
+      <h1>Einfluss der Netzarchitektur auf das Lernverhalten<br>von PPO-Agenten in CarRacing-v3</h1>
+      <div class="header-sub">Systematischer Vergleich von 9 MLP-Architekturen (1–3 Layer × 16/32/64 Neuronen) mit eigener 17D-Sensorik</div>
+      <div class="header-authors">
+        [Autor*in(nen) eintragen]
+        <span>|</span>
+        Hochschule Düsseldorf (HSD) – Fachbereich Medien / Informatik
+        <span>|</span>
+        Projektzeitraum: Wintersemester 2026/27
+      </div>
+    </div>
+    <div class="qr-box">
+      <div class="qr-placeholder">
+        <span>QR-CODE</span>
+        <span style="font-size:8pt; font-weight:500; margin-top:1mm; color:#475569;">GitHub-URL</span>
+        <span style="font-size:7.6pt; font-weight:500; color:#475569;">einfügen</span>
+      </div>
+      <div class="qr-label">GitHub-Repository</div>
+      <div class="qr-sub">Code, Modelle &amp; Plots</div>
+    </div>
+  </header>
+
+  <!-- ══ DREISPALTIGER HAUPTBEREICH ══ -->
+  <main class="columns">
+
+    <!-- ── SPALTE 1: MOTIVATION ── -->
+    <section class="column">
+      <div class="col-header">
+        <span class="col-num">01</span>
+        <span class="col-title">Motivation</span>
+      </div>
+
+      <div class="card">
+        <h2>Problemstellung &amp; Relevanz</h2>
+        <p>
+          In der Praxis von <strong>Deep Reinforcement Learning (RL)</strong> werden neuronale Netze oft
+          pauschal groß gewählt. Gerade bei ressourcenbeschränkten Systemen (z.&nbsp;B. Robotik, Lehre,
+          Edge-Hardware) stellt sich jedoch die Frage: <em>Wie klein darf ein Politiknetz sein, um eine
+          komplexe kontinuierliche Steuerungsaufgabe noch zuverlässig zu lösen?</em>
+        </p>
+        <ul style="margin-top:3mm;">
+          <li><strong>Hohe Rechenkosten:</strong> Bildbasierte CNN-Policies benötigen in <code>CarRacing-v3</code> sehr lange Trainingszeiten und erschweren faire Architektur-Ablationen.</li>
+          <li><strong>Fehlende Vergleichbarkeit:</strong> Einzelne Zufallsläufe ohne getrennte Validierungs- und Test-Seeds liefern stark verzerrte Ergebnisse.</li>
+          <li><strong>Didaktischer Mehrwert:</strong> Durch kompakte, interpretierbare Zustandsvektoren wird das Zusammenspiel aus Sensorik, Reward-Design und Modellkapazität anschaulich erfahrbar.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Zielsetzung &amp; Forschungsfrage</h2>
+        <div class="rq-box">
+          <div class="rq-label">Zentrale Forschungsfrage</div>
+          <div class="rq-text">
+            Ab welcher Tiefe (1–3 Hidden Layer) und Breite (16, 32, 64 Neuronen) lernt ein
+            PPO-Agent mit 17D-Laser-/Fahrdynamik-Beobachtung zuverlässig komplette Runden auf
+            ungesehenen <code>CarRacing-v3</code>-Strecken?
+          </div>
+        </div>
+        <ul style="margin-top:3.5mm;">
+          <li><strong>Strikte Reproduzierbarkeit:</strong> Disjunkte Trainings- (<code>0,1,2</code>), Validierungs- (<code>100–104</code>) und Test-Seeds (<code>200–204</code>).</li>
+          <li><strong>Multi-Seed-Vergleich:</strong> 9 Architekturen × 3 Seeds = <strong>27 standardisierte Läufe</strong> à 700.000 Timesteps.</li>
+          <li><strong>KI-Con-Ziel:</strong> Modelle, Lernkurven und Live-Wiedergabe direkt interaktiv erlebbar machen.</li>
+        </ul>
+      </div>
+
+      <div class="card grow">
+        <div>
+          <h2>Hypothesengetriebene Iteration</h2>
+          <p>
+            Bevor der Architekturvergleich gestartet wurde, wurden gezielt zentrale RL-Engpässe der
+            Basisumgebung diagnostiziert, einzeln verändert und anhand fester Test-Seeds evaluiert:
+          </p>
+        </div>
+        <div class="figure" style="margin-top:3mm;">
+          <img src="assets/chart_ablation_progression.png" alt="Ablationsverlauf der 2x64 Baseline">
+          <div class="caption">Abb. 1: Iterativer Leistungsanstieg der 2×64-Baseline nach Behebung von Beobachtungs-Sättigung, Abbruchlogik (<code>terminated=True</code>), kombiniertem Pedal, <code>action_repeat=2</code>, Laser-Reichweite (<code>60</code>) und 17D-<code>lookahead_angle_error</code>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SPALTE 2: TECHNISCHE UMSETZUNG ── -->
+    <section class="column">
+      <div class="col-header">
+        <span class="col-num">02</span>
+        <span class="col-title">Technische Umsetzung</span>
+      </div>
+
+      <div class="card">
+        <h2>Methodenwahl &amp; Begründung</h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:24%;">Verfahren</th>
+              <th style="width:38%;">Eigenschaften</th>
+              <th style="width:38%;">Bewertung im Projekt</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight">
+              <td>PPO (SB3)<br><span style="font-size:9.5pt; color:#0D9488;">✓ gewählt</span></td>
+              <td>On-Policy, kontinuierliche Aktionen, stabil durch Clipping &amp; <code>target_kl</code></td>
+              <td>Sehr robust für faire Architekturvergleiche mit parallelen <code>SubprocVecEnv</code></td>
+            </tr>
+            <tr>
+              <td>DQN (Legacy)<br><span style="font-size:9.5pt; color:#64748B;">Prototyp</span></td>
+              <td>Diskreter Aktionsraum (6 Aktionen), Bild-Input (96×96×3)</td>
+              <td>Hohe Rechenkosten, abgehackte Lenkung – nur als früher Vorläufer</td>
+            </tr>
+            <tr>
+              <td>SAC / TD3<br><span style="font-size:9.5pt; color:#64748B;">Alternative</span></td>
+              <td>Off-Policy, sehr sample-effizient für kontinuierliche Steuerung</td>
+              <td>Komplexerer Replay-Buffer; ggf. für spätere Erweiterung interessant</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Eigene 17D-Umgebung (<code>LaserCarRacingEnv</code>)</h2>
+        <div class="figure">
+          <img src="assets/diagram_sensors.png" alt="Schematische Darstellung der 17D Laser-Beobachtung">
+          <div class="caption">Abb. 2: Normierter 17D-Zustandsvektor mit 11 Raycasting-Sensoren (Reichweite 60 m), Fahrdynamik (Geschwindigkeit, Quergeschwindigkeit, Gierrate) und Lookahead-Winkel (+4 Tiles) zur Kurven- und Off-Track-Rückführung.</div>
+        </div>
+      </div>
+
+      <div class="card grow">
+        <div>
+          <h2>Systemarchitektur &amp; Trainings-Pipeline</h2>
+          <div class="pipeline">
+            <div class="pipe-step">
+              <div class="step-title">1. Config</div>
+              <div class="step-desc"><code>experiment.json</code><br>Seeds, 9 Netze &amp; Hyperparameter</div>
+            </div>
+            <div class="pipe-step teal">
+              <div class="step-title">2. Training</div>
+              <div class="step-desc"><code>SubprocVecEnv</code><br>(8 Envs) + <code>VecMonitor</code> + PPO</div>
+            </div>
+            <div class="pipe-step amber">
+              <div class="step-title">3. Selection</div>
+              <div class="step-desc">Best-Model über Validierungs-Seeds <code>100–104</code></div>
+            </div>
+            <div class="pipe-step">
+              <div class="step-title">4. Evaluation</div>
+              <div class="step-desc">Test-Seeds <code>200–204</code>, CSV &amp; Lernkurven-Plots</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:4mm;">
+          <h2 style="margin-bottom:2mm;">Zentrale PPO- &amp; Reward-Parameter</h2>
+          <div class="param-grid">
+            <div class="param"><div class="param-k">Timesteps / Lauf</div><div class="param-v">700.000</div></div>
+            <div class="param"><div class="param-k">Parallele Envs</div><div class="param-v">8 (CPU)</div></div>
+            <div class="param"><div class="param-k">n_steps / Batch</div><div class="param-v">1024 / 128</div></div>
+            <div class="param"><div class="param-k">Learning Rate</div><div class="param-v">2.5 × 10⁻⁴</div></div>
+            <div class="param"><div class="param-k">ent_coef / target_kl</div><div class="param-v">0.005 / 0.03</div></div>
+            <div class="param"><div class="param-k">action_repeat</div><div class="param-v">2 (25 Hz)</div></div>
+          </div>
+          <p style="font-size:10.8pt; color:var(--muted); margin-top:2.8mm; line-height:1.35;">
+            <strong>Stabilitätsmaßnahmen:</strong> <code>no_progress</code> beendet Episoden als <code>terminated=True</code>
+            (<code>−20</code> Strafe statt Value-Bootstrapping), kombiniertem Gas/Bremse-Pedal sowie Off-Track-Strafe ab
+            <code>|lateral_offset| &gt; 0.55</code>. Checkpoint-Auswahl priorisiert: <em>(Lap Rate, Tiles, Return)</em>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SPALTE 3: AUSWERTUNG UND AUSBLICK ── -->
+    <section class="column">
+      <div class="col-header">
+        <span class="col-num">03</span>
+        <span class="col-title">Auswertung &amp; Ausblick</span>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-value">847.3</div>
+          <div class="kpi-label">Bester Ø Return (3×64)</div>
+        </div>
+        <div class="kpi teal">
+          <div class="kpi-value">46.7%</div>
+          <div class="kpi-label">Ø Rundenquote (3×64)</div>
+        </div>
+        <div class="kpi amber">
+          <div class="kpi-value">27</div>
+          <div class="kpi-label">Ausgewertete Läufe</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ergebnis-Matrix (9 Architekturen × 3 Seeds)</h2>
+        <div class="figure">
+          <img src="assets/chart_architecture_heatmap.png" alt="Heatmap aller 9 PPO-Architekturen">
+          <div class="caption">Abb. 3: Mittlerer Return, Rundenabschlussrate (%) und besuchte Tiles auf den ungesehenen Test-Seeds <code>200–204</code>. Erst ab <code>2×64</code> werden zuverlässig volle Runden erreicht; <code>3×64</code> erzielt den höchsten Gesamtwert (Ø 260 Tiles).</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Lernkurven im Vergleich</h2>
+        <div class="figure">
+          <img src="assets/chart_learning_curves.png" alt="Validierungs-Lernkurven">
+          <div class="caption">Abb. 4: Validierungs-Return (Seeds <code>100–104</code>, ±1 Std für Top-Modelle). Ein einzelner Layer stagniert frühzeitig; <code>2×64</code> und <code>3×64</code> steigen ab ~250k Steps stabil bis über 900 Return an.</div>
+        </div>
+      </div>
+
+      <div class="card grow">
+        <h2>Limitationen &amp; Weiterentwicklungen</h2>
+        <ul>
+          <li><strong>Trainingszeit auf CPU:</strong> Ein 700k-Lauf dauert in Box2D ca. 50–60 Min. (Quick-Tests mit <code>action_repeat=4</code> brachten keinen Wall-Clock-Vorteil).</li>
+          <li><strong>Seed-Varianz:</strong> Bei <code>2×64</code> erreichten zwei Seeds <code>60%</code> Rundenabschluss, ein Seed <code>0%</code> – mehr Seeds (z.&nbsp;B. <code>n ≥ 5</code>) erhöhen die Aussagekraft.</li>
+          <li><strong>Geisterwände-Risiko:</strong> Das Raycasting über <code>road_poly</code>-Außenkanten hängt von der Polygon-Rundung ab und sollte für Extremkurven weiter abgesichert werden.</li>
+          <li><strong>Ausblick &amp; KI-Con-Demo:</strong> Vorab trainierte Baselines (<code>1×16</code> bis <code>3×64</code>) ermöglichen sofortigen Live-Vergleich im <code>play_ppo</code>-Fenster inkl. Laser-Visualisierung; künftig ergänzbar durch Learning-Rate-Annealing, <code>SAC</code>-Vergleich und Live-UI-Training.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══ FUSSZEILE ══ -->
+  <footer class="footer">
+    <div><strong>Experiment-ID:</strong> <code>20261218-113449</code> &nbsp;|&nbsp; <strong>Framework:</strong> Gymnasium 1.4.0 (<code>CarRacing-v3</code>), Stable-Baselines3 2.9.2, PyTorch 2.15.0, Python 3.12</div>
+    <div><strong>KI-Con · Advances in Intelligent Systems</strong> &nbsp;|&nbsp; Hochschule Düsseldorf</div>
+  </footer>
+
+</div>
+</body>
+</html>
